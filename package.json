@@ -1,0 +1,15 @@
+{
+  "name": "xiaozhi-mcp-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小智 MCP 工具箱：用 GitHub 账号登录，为自己的小智智能体配置一组中文名的 MCP 工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

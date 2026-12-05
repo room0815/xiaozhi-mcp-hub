@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小智工具箱 · 给你的小智智能体装一套工具</title>
+<meta name="description" content="用 GitHub 账号登录，为自己的小智智能体配置一组 MCP 工具：天气、股价、金价、汇率、新闻、足球赛程、联网搜索、算数换算。接入点用官方 wss 地址，工具名全部为中文。">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="top">
+  <div class="brand"><i class="dot" aria-hidden="true"></i><span>小智工具箱</span></div>
+  <div class="grow"></div>
+  <div class="who" id="who"></div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ============ 未登录 ============ -->
+  <section class="wrap narrow hero" id="view-login" aria-labelledby="login-h">
+    <span class="eyebrow">小智 MCP 接入 · 中文工具名</span>
+    <h1 id="login-h">给你的小智，<br>装一套能用的工具</h1>
+    <p class="lede">小智会聊天，但不会查天气、不会看金价、不知道今天有什么球赛。这里把你的小智接上一组现成工具：用 GitHub 账号登录，给智能体起个名字，勾选要的工具，粘上你自己的接入点地址，就通了。</p>
+
+    <div class="actions">
+      <a class="btn primary" href="/api/auth/github/start" id="login-btn">用 GitHub 账号登录</a>
+      <a class="btn ghost" href="#how">先看看怎么用</a>
+    </div>
+    <p class="note" id="login-note">登录只读取你的 GitHub 用户名和头像，不碰仓库、不要任何权限。</p>
+
+    <div class="steps" id="how">
+      <div class="step">
+        <div>
+          <b>在小智控制台建一个接入点</b>
+          <p>登录 xiaozhi.me，进智能体配置，找到「MCP 接入点」，复制那条以 wss:// 开头的地址。它带一个长期令牌，等于你智能体的钥匙，别发到群里。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <b>在这里建智能体、勾工具</b>
+          <p>名字随你起，比如「家里的小智」。工具勾几个就提供几个，名字全是中文，小智听得懂「帮我查北京天气」这种说法。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <b>粘贴接入点，点连接</b>
+          <p>连接成功后这一栏会变成「已连接」，你可以直接在这页试跑任意一个工具，看到真实返回再交给小智用。</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:52px">可以装的工具</h2>
+    <div class="grid two" id="tool-preview"></div>
+  </section>
+
+  <!-- ============ 智能体列表 ============ -->
+  <section class="wrap hidden" id="view-list" aria-labelledby="list-h">
+    <div class="list-head">
+      <div>
+        <h1 id="list-h">我的智能体</h1>
+        <p class="lede" style="margin:0;font-size:15px">每个智能体对应小智那边的一条 MCP 接入点，工具可以各配一套。</p>
+      </div>
+      <button class="btn primary" id="btn-new">新建智能体</button>
+    </div>
+    <div class="card hidden" id="new-form" style="margin-bottom:16px">
+      <label for="new-name" style="display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px">新智能体的名字</label>
+      <input type="text" id="new-name" maxlength="30" placeholder="比如：家里的小智">
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn primary sm" id="btn-create">创建</button>
+        <button class="btn ghost sm" id="btn-cancel-new">取消</button>
+      </div>
+      <p class="hintline">建好之后再填接入点、勾工具。</p>
+    </div>
+    <div id="agents" class="grid"></div>
+  </section>
+
+  <!-- ============ 智能体详情 ============ -->
+  <section class="wrap hidden" id="view-detail" aria-labelledby="d-h">
+    <a class="back" href="#" id="btn-back">← 返回智能体列表</a>
+    <h1 id="d-h" style="font-size:28px">智能体</h1>
+    <p class="lede" style="font-size:15px" id="d-sub"></p>
+
+    <div class="grid two" style="margin-top:28px;align-items:start">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>基本设置</h2>
+          <div class="field">
+            <label for="f-name">智能体名字</label>
+            <input type="text" id="f-name" maxlength="30" placeholder="家里的小智">
+          </div>
+          <div class="field">
+            <label for="f-endpoint">小智 MCP 接入点地址</label>
+            <textarea id="f-endpoint" rows="3" placeholder="wss://api.xiaozhi.me/mcp/?token=..."></textarea>
+            <p class="hintline">在小智控制台复制「MCP 接入点」那条 wss 地址，原样粘进来。地址里的 token 只存在本服务，页面上只显示尾号。</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="btn-save">保存并连接</button>
+            <button class="btn ghost" id="btn-disconnect">断开</button>
+            <button class="btn danger sm" id="btn-del" style="margin-left:auto">删除这个智能体</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>要给它哪些工具</h2>
+          <p class="hintline" style="margin-top:-4px;margin-bottom:14px">勾选后保存，工具清单会重新下发给小智。全部为中文工具名。</p>
+          <div class="toolpick" id="toolpick"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:16px">
+          <h3>连接状态</h3>
+          <dl class="kv">
+            <dt>当前</dt><dd><span class="state" id="s-state" data-s="off">未绑定</span></dd>
+            <dt>接入点</dt><dd id="s-endpoint">—</dd>
+            <dt>工具</dt><dd id="s-tools">0 个</dd>
+            <dt>连上于</dt><dd id="s-since">—</dd>
+            <dt>报错</dt><dd id="s-err">—</dd>
+          </dl>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn sm ghost" id="btn-status">刷新状态</button>
+            <button class="btn sm ghost" id="btn-tryall">试跑已勾工具</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <h3>试一下</h3>
+          <p class="hintline" style="margin:0 0 12px">在这里跑等于小智调用同一个工具，看到的结果就是它拿到的。</p>
+          <div id="trylist" class="grid" style="gap:10px"></div>
+        </div>
+
+        <div class="panel">
+          <h3>最近调用</h3>
+          <ul class="loglist" id="calls"><li>还没有调用记录</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>给小智看的说明书</h2>
+      <p class="hintline" style="margin-top:-4px;margin-bottom:14px">把下面这段贴进小智智能体的「人设 / 系统提示词」，它就知道自己有哪些工具、什么时候该用。</p>
+      <div class="promptbox" id="prompt"></div>
+      <div style="margin-top:14px"><button class="btn sm" id="btn-copy">复制这段说明书</button></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
